@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<title>Sampark Lodge — Booking Manager</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============================================================= -->
+<!-- LOGIN — graphical grid gate                                   -->
+<!-- ============================================================= -->
+<div id="auth" class="auth" role="dialog" aria-modal="true" aria-label="Secure access">
+  <div class="auth-inner">
+    <div class="auth-mark">
+      <span class="auth-crest">✦</span>
+      <h1 class="auth-title">Sampark Lodge</h1>
+      <p class="auth-sub">Tap your access pattern to enter</p>
+    </div>
+    <div id="auth-grid" class="auth-grid" aria-label="Access grid"></div>
+    <p class="auth-hint">Booking Manager · Secure</p>
+  </div>
+</div>
+
+<!-- ============================================================= -->
+<!-- APP SHELL                                                     -->
+<!-- ============================================================= -->
+<div id="app" class="app" hidden>
+
+  <main id="views" class="views">
+
+    <!-- ------------------------- CALENDAR ------------------------- -->
+    <section id="view-calendar" class="view is-active" data-tab="calendar">
+      <header class="topbar">
+        <div class="topbar-lead">
+          <p class="topbar-kicker">Sampark Lodge</p>
+          <h1 class="topbar-title" id="cal-title">Month</h1>
+        </div>
+        <button id="sync-chip" class="sync-chip" type="button" title="Sync now">
+          <span class="sync-dot" id="sync-dot"></span>
+          <span id="sync-text">Synced</span>
+        </button>
+      </header>
+
+      <div class="cal-controls">
+        <button id="cal-prev" class="icon-btn" type="button" aria-label="Previous month"></button>
+        <button id="cal-year-btn" class="year-btn" type="button">
+          <span id="cal-month-label">January</span>
+          <strong id="cal-year-label">2026</strong>
+        </button>
+        <button id="cal-next" class="icon-btn" type="button" aria-label="Next month"></button>
+      </div>
+
+      <div class="cal-weekdays" aria-hidden="true">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+
+      <div class="cal-legend" id="cal-legend"></div>
+    </section>
+
+    <!-- ------------------------- DASHBOARD ------------------------- -->
+    <section id="view-dashboard" class="view" data-tab="dashboard" hidden>
+      <header class="topbar">
+        <div class="topbar-lead">
+          <p class="topbar-kicker">Overview</p>
+          <h1 class="topbar-title">Dashboard</h1>
+        </div>
+      </header>
+
+      <div class="stat-row" id="dash-stats"></div>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 class="block-title">Today</h2>
+          <span class="block-meta" id="dash-today-date"></span>
+        </div>
+        <div id="dash-today-list" class="stack"></div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 class="block-title">Upcoming</h2>
+        </div>
+        <div id="dash-upcoming-list" class="stack"></div>
+      </section>
+    </section>
+
+    <!-- ------------------------- INFO / VENDORS ------------------------- -->
+    <section id="view-info" class="view" data-tab="info" hidden>
+      <header class="topbar">
+        <div class="topbar-lead">
+          <p class="topbar-kicker">Master Data</p>
+          <h1 class="topbar-title">Vendors</h1>
+        </div>
+      </header>
+      <div id="info-list" class="stack"></div>
+    </section>
+
+    <!-- ------------------------- MORE ------------------------- -->
+    <section id="view-more" class="view" data-tab="more" hidden>
+      <header class="topbar">
+        <div class="topbar-lead">
+          <p class="topbar-kicker">Tools</p>
+          <h1 class="topbar-title">More</h1>
+        </div>
+      </header>
+
+      <div class="stack">
+        <button class="row-btn" id="more-search" type="button">
+          <span class="row-ic" data-ic="search"></span>
+          <span class="row-txt"><strong>Search</strong><small>Customers, vendors, functions</small></span>
+          <span class="row-chev" data-ic="chevron"></span>
+        </button>
+        <button class="row-btn" id="more-analytics" type="button">
+          <span class="row-ic" data-ic="chart"></span>
+          <span class="row-txt"><strong>Analytics</strong><small>Yearly trends &amp; revenue</small></span>
+          <span class="row-chev" data-ic="chevron"></span>
+        </button>
+      </div>
+
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">Backup</h2></div>
+        <div class="stack">
+          <button class="row-btn" id="more-export" type="button">
+            <span class="row-ic" data-ic="download"></span>
+            <span class="row-txt"><strong>Export backup</strong><small>Save all data as JSON</small></span>
+          </button>
+          <button class="row-btn" id="more-import" type="button">
+            <span class="row-ic" data-ic="upload"></span>
+            <span class="row-txt"><strong>Import backup</strong><small>Restore from a JSON file</small></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2 class="block-title">Sync</h2></div>
+        <div class="stack">
+          <button class="row-btn" id="more-sync" type="button">
+            <span class="row-ic" data-ic="refresh"></span>
+            <span class="row-txt"><strong>Sync now</strong><small id="more-synctext">Not synced yet</small></span>
+          </button>
+        </div>
+      </section>
+
+      <button class="ghost-danger" id="more-logout" type="button">Sign out</button>
+      <p class="app-foot">Sampark Lodge · V2 · Offline-first</p>
+    </section>
+
+    <!-- ------------------------- ANALYTICS (subview) ------------------------- -->
+    <section id="view-analytics" class="view subview" data-return="more" hidden>
+      <header class="topbar topbar-sub">
+        <button class="icon-btn back-btn" id="an-back" type="button" aria-label="Back"></button>
+        <div class="topbar-lead">
+          <p class="topbar-kicker">Analytics</p>
+          <h1 class="topbar-title">Year <span id="an-year-label">2026</span></h1>
+        </div>
+        <div class="mini-nav">
+          <button id="an-prev" class="icon-btn" type="button" aria-label="Previous year"></button>
+          <button id="an-next" class="icon-btn" type="button" aria-label="Next year"></button>
+        </div>
+      </header>
+      <div id="an-content" class="stack"></div>
+    </section>
+
+    <!-- ------------------------- SEARCH (subview) ------------------------- -->
+    <section id="view-search" class="view subview" data-return="more" hidden>
+      <header class="topbar topbar-sub">
+        <button class="icon-btn back-btn" id="search-back" type="button" aria-label="Back"></button>
+        <div class="search-field">
+          <span class="search-ic" data-ic="search"></span>
+          <input id="search-input" class="search-input" type="search" inputmode="search"
+                 placeholder="Search bookings & vendors" autocomplete="off">
+          <button id="search-clear" class="search-clear" type="button" aria-label="Clear" hidden></button>
+        </div>
+      </header>
+      <div id="search-results" class="stack"></div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button id="fab" class="fab" type="button" aria-label="New booking"></button>
+
+  <!-- BOTTOM TAB BAR -->
+  <nav id="tabbar" class="tabbar" aria-label="Primary">
+    <button class="tab is-active" data-view="calendar" type="button">
+      <span class="tab-ic" data-ic="calendar"></span><span class="tab-lbl">Calendar</span>
+    </button>
+    <button class="tab" data-view="dashboard" type="button">
+      <span class="tab-ic" data-ic="grid"></span><span class="tab-lbl">Dashboard</span>
+    </button>
+    <button class="tab" data-view="info" type="button">
+      <span class="tab-ic" data-ic="folder"></span><span class="tab-lbl">Info</span>
+    </button>
+    <button class="tab" data-view="more" type="button">
+      <span class="tab-ic" data-ic="more"></span><span class="tab-lbl">More</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Sheet host: dynamic bottom sheets are injected here -->
+<div id="sheet-root"></div>
+
+<!-- Toast -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- Hidden file input for import -->
+<input id="import-file" type="file" accept="application/json,.json" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
