@@ -38,6 +38,11 @@
   --ft-corporate: oklch(0.700 0.110 250);
   --ft-others:    oklch(0.760 0.095 150);
 
+  /* Text over a function-type fill: dark ink (tinted to brand hue 88) reads
+     4.5:1-9.4:1 across all five fill colors above — verified, not guessed. */
+  --fill-text:       oklch(0.160 0.020 88);
+  --fill-text-muted: oklch(0.260 0.020 88);
+
   /* Type */
   --font-display: 'Cinzel', Georgia, serif;
   --font-ui: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -285,12 +290,20 @@ body::before {
   color: var(--ink-3); text-align: center;
 }
 .day.booked .day-bn { color: var(--ink-2); }
-.day-dots {
-  position: absolute; bottom: 4px; left: 0; right: 0;
-  display: flex; justify-content: center; gap: 3px;
+
+/* Full-cell function-type fill (background set inline per-day via --ft-*).
+   Dark ink text is used across the whole fill because it clears WCAG AA on
+   every swatch in the palette (measured 4.5:1-9.4:1), unlike white which
+   fails on all five — so one rule works for solid AND split fills alike. */
+.day.filled { border-color: transparent; }
+.day.filled .day-num { color: var(--fill-text); }
+.day.filled .day-bn { color: var(--fill-text-muted); }
+.day.today.filled { border-color: var(--fill-text); box-shadow: inset 0 0 0 2px var(--fill-text); }
+.day.today.filled .day-num { color: var(--fill-text); }
+.day-count {
+  position: absolute; bottom: 3px; right: 4px;
+  font-size: 8px; font-weight: 700; line-height: 1; color: var(--fill-text); opacity: 0.8;
 }
-.day-dot { width: 5px; height: 5px; border-radius: 50%; }
-.day-more { font-size: 8px; color: var(--ink-3); line-height: 1; align-self: center; }
 
 .ft-Wedding   { background: var(--ft-wedding); }
 .ft-Birthday  { background: var(--ft-birthday); }

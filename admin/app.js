@@ -405,6 +405,17 @@ function rerender() {
 /* ================= CALENDAR ================= */
 let calY, calM;
 
+// Full-cell fill for a day: single type = solid color; multiple distinct
+// types = equal-width hard-stop gradient split (diagonal, kept simple).
+function dayFill(types) {
+  // CSS custom property names are case-sensitive: --ft-wedding, not --ft-Wedding.
+  if (types.length === 1) return `var(--ft-${types[0].toLowerCase()})`;
+  const n = types.length;
+  const stops = types.map((t, i) =>
+    `var(--ft-${t.toLowerCase()}) ${(i / n * 100).toFixed(2)}% ${((i + 1) / n * 100).toFixed(2)}%`);
+  return `linear-gradient(135deg, ${stops.join(", ")})`;
+}
+
 function renderCalendar() {
   const grid = $("#cal-grid");
   if (!grid) return;
@@ -422,16 +433,18 @@ function renderCalendar() {
     const list = bookingsOn(ds);
     const bn = getBengaliDate(new Date(calY, calM, d));
     const cls = ["day"];
-    if (list.length) cls.push("booked");
-    if (ds === today) cls.push("today");
-    let dots = "";
+    let fillAttr = "";
+    let count = "";
     if (list.length) {
-      const show = list.slice(0, 4);
-      dots = `<div class="day-dots">${show.map(b => `<span class="day-dot ft-${b.functionType}"></span>`).join("")}${list.length > 4 ? `<span class="day-more">+${list.length - 4}</span>` : ""}</div>`;
+      cls.push("booked", "filled");
+      const types = [...new Set(list.map(b => b.functionType))];
+      fillAttr = ` style="background:${dayFill(types)}"`;
+      if (list.length > 1) count = `<span class="day-count">${list.length}</span>`;
     }
-    html += `<button class="${cls.join(" ")}" data-date="${ds}">
+    if (ds === today) cls.push("today");
+    html += `<button class="${cls.join(" ")}" data-date="${ds}"${fillAttr}>
       <span class="day-num">${d}</span>
-      <span class="day-bn">${bn}</span>${dots}</button>`;
+      <span class="day-bn">${bn}</span>${count}</button>`;
   }
   grid.innerHTML = html;
   renderLegend();
