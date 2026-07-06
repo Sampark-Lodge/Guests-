@@ -136,14 +136,15 @@ function getBengaliDate(jsDate) {
   const starts = [
     new Date(y-1,11,16), new Date(y,0,15), new Date(y,1,14), new Date(y,2,15),
     new Date(y,3,14), new Date(y,4,15), new Date(y,5,15), new Date(y,6,16),
-    new Date(y,7,16), new Date(y,8,16), new Date(y,9,16), new Date(y,10,15)
+    new Date(y,7,16), new Date(y,8,16), new Date(y,9,16), new Date(y,10,15),
+    new Date(y,11,16) // Poush of THIS year y (wraps back to month index 0) — closes the Nov15-Dec31 gap
   ];
   const monthNames = ["পৌষ","মাঘ","ফাল্গুন","চৈত্র","বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ"];
 
   let bnMonthIndex = 0, bnDay = 1;
-  for(let i=11; i>=0; i--) {
+  for(let i=12; i>=0; i--) {
     if(jsDate >= starts[i]) {
-      bnMonthIndex = i;
+      bnMonthIndex = i % 12;
       const diffTime = Math.abs(jsDate - starts[i]);
       bnDay = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
       break;
