@@ -479,19 +479,27 @@ function openYearPicker() {
 function openDaySheet(dateStr) {
   const list = bookingsOn(dateStr);
   const body = h(`<div class="stack"></div>`);
+  const addBooking = () => { handle.close(); openBookingForm(null, dateStr); };
+  let actions;
   if (!list.length) {
+    // Empty day → adding is the one job; big primary action dominates.
     body.appendChild(h(`<div class="empty"><div class="empty-emoji">✦</div>
       <div class="empty-title">No bookings yet</div>
       <div class="empty-note">This date is free.</div></div>`));
+    actions = [{ label: "Add booking", cls: "btn-primary", icon: IC.plus, onClick: addBooking }];
   } else {
+    // Day has bookings → details first; adding becomes a quiet secondary action.
     list.forEach(b => body.appendChild(bookingCard(b, () => { handle.close(); openDetail(b.id); })));
+    const add = h(`<button type="button" class="day-add-secondary">${IC.plus}Add another booking</button>`);
+    add.onclick = addBooking;
+    body.appendChild(add);
+    actions = [];
   }
   const handle = openSheet({
     title: niceDate(dateStr),
     subtitle: getBengaliDate(parseYMD(dateStr)),
     body,
-    actions: [{ label: "Add booking", cls: "btn-primary", icon: IC.plus,
-      onClick: () => { handle.close(); openBookingForm(null, dateStr); } }],
+    actions,
   });
 }
 
@@ -701,38 +709,56 @@ function openBookingForm(id, presetDate) {
 }
 
 // Vendor assignment controls inside the booking form.
+// Layout per field: label → [ Search or select vendor ▼ ] [+] → preview card(s).
 function renderVendorControls(container, vsel) {
   container.innerHTML = "";
+  const rerenderControls = () => renderVendorControls(container, vsel);
   SINGLE_CATS.forEach(cat => {
     const v = vendorById(vsel[cat]);
     const row = h(`<div>
       <label class="field-label" style="text-transform:none;letter-spacing:0;font-size:.875rem;color:var(--ink-2)">${catLabel(cat)}</label>
       <div class="vpick">
-        <button type="button" class="vpick-btn">${v ? `<span>${esc(v.name)}</span>` : `<span class="ph">Not assigned</span>`}<span class="row-chev">${IC.chevron}</span></button>
-        <button type="button" class="vpick-add" aria-label="Quick add vendor">${IC.plus}</button>
+        <button type="button" class="vpick-btn">${v ? `<span>${esc(v.name)}</span>` : `<span class="ph">Search or select vendor</span>`}<span class="vpick-caret">${IC.chevron}</span></button>
+        <button type="button" class="vpick-add" aria-label="Add new ${esc(catLabel(cat).toLowerCase())}">${IC.plus}</button>
       </div></div>`);
-    row.querySelector(".vpick-btn").onclick = () => openVendorPicker(cat, false, vsel, () => renderVendorControls(container, vsel));
-    row.querySelector(".vpick-add").onclick = () => openQuickVendor(cat, id => { vsel[cat] = id; renderVendorControls(container, vsel); });
+    row.querySelector(".vpick-btn").onclick = () => openVendorPicker(cat, false, vsel, rerenderControls);
+    row.querySelector(".vpick-add").onclick = () => openQuickVendor(cat, id => { vsel[cat] = id; rerenderControls(); });
+    if (v) row.appendChild(vendorPreview(v, () => { vsel[cat] = null; rerenderControls(); }));
     container.appendChild(row);
   });
   // Others — multi
   const others = h(`<div>
     <label class="field-label" style="text-transform:none;letter-spacing:0;font-size:.875rem;color:var(--ink-2)">Others (multiple)</label>
     <div class="vpick">
-      <button type="button" class="vpick-btn"><span class="ph">Add photographer, caterer…</span><span class="row-chev">${IC.chevron}</span></button>
-      <button type="button" class="vpick-add" aria-label="Quick add vendor">${IC.plus}</button>
-    </div>
-    <div class="chips"></div></div>`);
-  const chips = others.querySelector(".chips");
+      <button type="button" class="vpick-btn"><span class="ph">Search or select vendor</span><span class="vpick-caret">${IC.chevron}</span></button>
+      <button type="button" class="vpick-add" aria-label="Add new vendor">${IC.plus}</button>
+    </div></div>`);
   (vsel.others || []).forEach(id => {
     const v = vendorById(id); if (!v) return;
-    const chip = h(`<span class="chip">${esc(v.name)}<button type="button" aria-label="Remove">${IC.x}</button></span>`);
-    chip.querySelector("button").onclick = () => { vsel.others = vsel.others.filter(x => x !== id); renderVendorControls(container, vsel); };
-    chips.appendChild(chip);
+    others.appendChild(vendorPreview(v, () => { vsel.others = vsel.others.filter(x => x !== id); rerenderControls(); }));
   });
-  others.querySelector(".vpick-btn").onclick = () => openVendorPicker("others", true, vsel, () => renderVendorControls(container, vsel));
-  others.querySelector(".vpick-add").onclick = () => openQuickVendor("others", id => { if (!vsel.others.includes(id)) vsel.others.push(id); renderVendorControls(container, vsel); });
+  others.querySelector(".vpick-btn").onclick = () => openVendorPicker("others", true, vsel, rerenderControls);
+  others.querySelector(".vpick-add").onclick = () => openQuickVendor("others", id => { if (!vsel.others.includes(id)) vsel.others.push(id); rerenderControls(); });
   container.appendChild(others);
+}
+
+// Compact preview card for a selected vendor: name, phone, three ratings.
+function vendorPreview(v, onRemove) {
+  const r = v.ratings || {};
+  const rt = k => (r[k] || r[k] === 0) ? r[k] : "–";
+  const el = h(`<div class="vprev">
+    <div class="vprev-top">
+      <span class="vprev-name">${esc(v.name)}</span>
+      <button type="button" class="vprev-x" aria-label="Remove ${esc(v.name)}">${IC.x}</button>
+    </div>
+    ${v.phone ? `<div class="vprev-phone">${esc(v.phone)}</div>` : ""}
+    <div class="vprev-rt">
+      <span>Cost <b>${rt("cost")}/10</b></span>
+      <span>Quality <b>${rt("quality")}/10</b></span>
+      <span>Access <b>${rt("accessibility")}/10</b></span>
+    </div></div>`);
+  el.querySelector(".vprev-x").onclick = onRemove;
+  return el;
 }
 
 // Searchable vendor picker sheet.
@@ -745,11 +771,18 @@ function openVendorPicker(cat, multi, vsel, onChange) {
   const listEl = body.querySelector(".pick-list");
   const input = body.querySelector("input");
 
+  // Quick-add fallback: only when the vendor isn't found. Saves to master
+  // data, refreshes this list, auto-selects — never leaves the booking flow.
+  const quickAdd = () => openQuickVendor(cat, id => {
+    if (multi) { vsel.others = vsel.others || []; if (!vsel.others.includes(id)) vsel.others.push(id); onChange(); draw(input.value.trim().toLowerCase()); }
+    else { vsel[cat] = id; onChange(); handle.close(); }
+  });
+
   function draw(q = "") {
     const items = vendorsIn(cat).filter(v => v.active !== false)
       .filter(v => !q || v.name.toLowerCase().includes(q) || (v.phone || "").includes(q));
     listEl.innerHTML = "";
-    if (!items.length) listEl.appendChild(h(`<div class="empty"><div class="empty-note">No active ${esc(catLabel(cat).toLowerCase())} yet.</div></div>`));
+    if (!items.length) listEl.appendChild(h(`<div class="empty"><div class="empty-note">${q ? "No match for “" + esc(q) + "”." : `No active ${esc(catLabel(cat).toLowerCase())} yet.`}</div></div>`));
     items.forEach(v => {
       const on = multi ? (vsel.others || []).includes(v.id) : vsel[cat] === v.id;
       const it = h(`<button type="button" class="pick-item ${on ? "sel" : ""}">
@@ -768,6 +801,9 @@ function openVendorPicker(cat, multi, vsel, onChange) {
       };
       listEl.appendChild(it);
     });
+    const addRow = h(`<button type="button" class="pick-new">${IC.plus}Add new vendor</button>`);
+    addRow.onclick = quickAdd;
+    listEl.appendChild(addRow);
   }
   input.addEventListener("input", () => draw(input.value.trim().toLowerCase()));
   draw();
@@ -776,13 +812,7 @@ function openVendorPicker(cat, multi, vsel, onChange) {
     title: catLabel(cat),
     subtitle: multi ? "Tap to add or remove" : "Tap to assign",
     body,
-    actions: [
-      { label: "New vendor", cls: "btn-ghost", icon: IC.plus, onClick: () => openQuickVendor(cat, id => {
-          if (multi) { vsel.others = vsel.others || []; if (!vsel.others.includes(id)) vsel.others.push(id); onChange(); draw(); }
-          else { vsel[cat] = id; onChange(); handle.close(); }
-        }) },
-      { label: "Done", cls: "btn-primary", onClick: () => handle.close() },
-    ],
+    actions: multi ? [{ label: "Done", cls: "btn-primary", onClick: () => handle.close() }] : [],
   });
 }
 

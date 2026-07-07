@@ -469,13 +469,13 @@ body::before {
   position: fixed; z-index: var(--z-fab);
   right: max(var(--sp-4), calc((100vw - 560px)/2 + var(--sp-4)));
   bottom: calc(var(--tabbar-h) + var(--safe-b) + var(--sp-4));
-  width: 58px; height: 58px; border-radius: 50%;
+  width: 40px; height: 40px; border-radius: 50%;
   background: linear-gradient(160deg, var(--gold-bright), var(--gold-deep));
-  color: oklch(0.20 0.02 88); box-shadow: var(--sh-gold);
+  color: oklch(0.20 0.02 88); box-shadow: 0 2px 8px oklch(0 0 0 / 0.32);
   display: grid; place-items: center;
   transition: transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2);
 }
-.fab svg { width: 26px; height: 26px; }
+.fab svg { width: 18px; height: 18px; }
 .fab:hover { transform: translateY(-2px); }
 .fab:active { transform: scale(0.9); }
 .fab[hidden] { display: none; }
@@ -629,6 +629,7 @@ input[type="range"]::-moz-range-thumb {
   transition: transform var(--dur-1) var(--ease-out), filter var(--dur-1), background var(--dur-1);
   -webkit-tap-highlight-color: transparent;
 }
+.btn svg { width: 18px; height: 18px; flex: none; }
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: linear-gradient(160deg, var(--gold-bright), var(--gold-deep));
   color: oklch(0.2 0.02 88); box-shadow: var(--sh-gold); }
@@ -653,12 +654,33 @@ input[type="range"]::-moz-range-thumb {
 }
 .vpick-btn .ph { color: var(--ink-3); }
 .vpick-btn:active { transform: scale(0.99); }
+.vpick-caret { color: var(--ink-3); flex: none; display: grid; place-items: center; }
+.vpick-caret svg { width: 18px; height: 18px; transform: rotate(90deg); }
 .vpick-add {
   width: 46px; height: 46px; flex: none; border-radius: var(--r-md);
   background: var(--gold-ghost); color: var(--gold); display: grid; place-items: center;
   border: 1px solid oklch(0.820 0.125 88 / 0.3);
 }
 .vpick-add:active { transform: scale(0.9); }
+
+/* selected-vendor preview card (under each vendor field) */
+.vprev {
+  margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md); background: var(--surface-2);
+  border: 1px solid var(--hairline-soft);
+  border-left: 3px solid var(--gold);
+}
+.vprev-top { display: flex; align-items: center; gap: var(--sp-2); }
+.vprev-name { font-weight: 600; font-size: var(--text-ms); flex: 1; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vprev-x { width: 24px; height: 24px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; color: var(--ink-3); background: var(--surface-3); }
+.vprev-x svg { width: 14px; height: 14px; }
+.vprev-x:hover { color: var(--danger); }
+.vprev-phone { font-size: var(--text-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.vprev-rt { display: flex; gap: var(--sp-3); flex-wrap: wrap; margin-top: 2px;
+  font-size: var(--text-xs); color: var(--ink-3); }
+.vprev-rt b { color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
 .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
 .chip {
   display: inline-flex; align-items: center; gap: var(--sp-2);
@@ -681,9 +703,27 @@ input[type="range"]::-moz-range-thumb {
 .pick-item:hover { border-color: var(--hairline); }
 .pick-item.sel { border-color: var(--gold); background: var(--gold-ghost); }
 .pick-item-main { min-width: 0; }
-.pick-item-name { font-weight: 600; font-size: var(--text-ms); }
-.pick-item-sub { font-size: var(--text-sm); color: var(--ink-3); }
+.pick-item-name { display: block; font-weight: 600; font-size: var(--text-ms); }
+.pick-item-sub { display: block; font-size: var(--text-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .pick-item-rt { font-size: var(--text-xs); color: var(--ink-3); white-space: nowrap; }
+.pick-new {
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  width: 100%; padding: var(--sp-3); margin-top: var(--sp-1);
+  border-radius: var(--r-md); border: 1px dashed var(--hairline);
+  color: var(--gold); font-weight: 600; font-size: var(--text-sm);
+}
+.pick-new svg { width: 16px; height: 16px; }
+.pick-new:active { transform: scale(0.99); }
+
+/* day sheet — secondary "add another" when the day already has bookings */
+.day-add-secondary {
+  display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  width: 100%; padding: var(--sp-3); margin-top: var(--sp-1);
+  border-radius: var(--r-md); border: 1px dashed var(--hairline);
+  background: transparent; color: var(--ink-2); font-weight: 600; font-size: var(--text-sm);
+}
+.day-add-secondary svg { width: 16px; height: 16px; }
+.day-add-secondary:active { transform: scale(0.99); }
 
 /* =================================================================
    BOOKING DETAIL
