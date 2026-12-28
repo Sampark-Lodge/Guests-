@@ -30,6 +30,8 @@
 
         /* SOPHISTICATED GOLDEN WAVE BACKGROUND */
         body {
+            --reach: 48px; /* height of the ribbon at the top */
+            padding-top: var(--reach);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -61,7 +63,7 @@
             z-index: 10;
             width: 92%;
             max-width: 400px;
-            height: 94vh;
+            height: 96%;
             max-height: 800px;
             
             /* Layered Backgrounds for the card itself */
@@ -150,24 +152,88 @@
             opacity: 0.8;
         }
 
+        /* TRAVEL TIMES RIBBON */
+        .reach {
+            position: fixed;
+            z-index: 20;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--reach);
+            box-sizing: border-box;
+            padding: 5px 0 0;
+            overflow: hidden;
+            background: rgba(255, 253, 244, 0.96);
+            border-bottom: 2px solid #d4af37;
+            color: #3b2c11;
+            font-size: 12px;
+            line-height: 20px;
+            font-weight: 700;
+        }
+        .reach strong { display: block; padding: 0 12px; font-size: 11px; line-height: 16px; color: #8a5a00; }
+        .reach div {
+            display: flex;
+            gap: 18px;
+            padding: 0 34px 0 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+            mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent);
+        }
+        .reach div::-webkit-scrollbar { display: none; }
+        .reach p { margin: 0; display: flex; flex: none; gap: 12px; }
+        .reach span { white-space: nowrap; }
+        .reach p span:first-child { color: #8a5a00; }
+        .reach b { background: rgba(212, 175, 55, 0.35); padding: 1px 5px; }
+
+        /* wide screens: everything at once, in two rows */
+        @media (min-width: 1260px) {
+            body { --reach: 58px; }
+            .reach { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px 16px; padding: 0 8px; font-size: 11.5px; }
+            .reach strong { padding: 0; font-size: 12px; line-height: 20px; }
+            .reach div { display: contents; }
+            .reach p { gap: 10px; }
+        }
+
         /* ADAPTIVE FIX FOR SHORT SCREENS */
-        @media (max-height: 760px) {
+        @media (max-height: 810px) {
             .frame { padding: 45px 25px; }
             .button-group { gap: 8px; }
             .btn { padding: 12px; font-size: 13px; }
             .header-box h1 { font-size: 24px; }
             .subtitle { font-size: 9px; margin-top: 5px; }
         }
-        @media (max-height: 600px) {
+        @media (max-height: 660px) {
             .frame { padding: 38px 25px; }
             .button-group { gap: 5px; padding: 6px 0; }
             .btn { padding: 9px; }
             .footer { font-size: 9px; letter-spacing: 1.5px; }
         }
+        @media (max-height: 580px) {
+            .frame { padding: 28px 25px; }
+            .button-group { gap: 3px; padding: 2px 0; }
+            .btn { padding: 8px; }
+            .header-box h1 { font-size: 21px; padding: 4px 15px; }
+        }
+        /* phones held sideways: the card may be taller than the screen, so let it scroll */
+        @media (max-height: 500px) {
+            html, body { height: auto; overflow: auto; }
+            .frame { height: auto; max-height: none; margin: 8px 0; gap: 10px; }
+        }
     </style>
 </head>
 
 <body>
+
+<!-- Minutes by car to the lodge: Google Maps, weekday 11:00, looked up 28 December 2026. The same list is in lodge-3d/src/reach.ts -->
+<section class="reach">
+    <strong>To the lodge by car</strong>
+    <div tabindex="0" aria-label="Minutes from each place">
+        <p><span>Stations</span><span>Chinsurah <b>10–14 min</b></span><span>Hooghly <b>14–22 min</b></span><span>Chandannagar <b>18–22 min</b></span><span>Bandel <b>18–28 min</b></span></p>
+        <p><span>River crossing</span><span>Chinsurah ferry ghat (from Naihati) <b>10–14 min</b></span></p>
+        <p><span>Road crossings</span><span>Tolaphatak <b>5 min</b></span><span>Ghorir More <b>6–9 min</b></span><span>Khadina More <b>7–10 min</b></span><span>Pipulpati More <b>14–18 min</b></span><span>Sugandha More <b>16–24 min</b></span></p>
+    </div>
+</section>
 
 <div class="frame">
     
