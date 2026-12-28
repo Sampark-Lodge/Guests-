@@ -151,12 +151,18 @@
         }
 
         /* ADAPTIVE FIX FOR SHORT SCREENS */
-        @media (max-height: 660px) {
+        @media (max-height: 760px) {
             .frame { padding: 45px 25px; }
             .button-group { gap: 8px; }
             .btn { padding: 12px; font-size: 13px; }
             .header-box h1 { font-size: 24px; }
             .subtitle { font-size: 9px; margin-top: 5px; }
+        }
+        @media (max-height: 600px) {
+            .frame { padding: 38px 25px; }
+            .button-group { gap: 5px; padding: 6px 0; }
+            .btn { padding: 9px; }
+            .footer { font-size: 9px; letter-spacing: 1.5px; }
         }
     </style>
 </head>
@@ -175,6 +181,11 @@
         <a href="https://www.google.com/maps/dir/?api=1&destination=Sampark+Lodge+Chinsurah+Hooghly" class="btn" target="_blank">
             <i class="fa-solid fa-location-dot"></i>
             Get Directions
+        </a>
+
+        <a href="https://sampark-lodge.github.io/lodge-3d/" target="_blank" class="btn">
+            <i class="fa-solid fa-cube"></i>
+            See Lodge in 3D
         </a>
 
         <a href="https://g.page/r/CXIP9_KZOQYBEBI/review" target="_blank" class="btn">
