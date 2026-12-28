@@ -57,6 +57,22 @@
             100% { background-position: 0% 100%; }
         }
 
+        /* THE LODGE ISLAND, SLOWLY TURNING BEHIND THE CARD (white in the video disappears) */
+        .island {
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            top: calc(50% + var(--reach) / 2);
+            width: max(100vw, min(150vh, 230vw));
+            aspect-ratio: 8 / 5;
+            transform: translate(-50%, -50%);
+            background: url('./assets/island.jpg') center/100% 100% no-repeat;
+            mix-blend-mode: multiply;
+            pointer-events: none;
+        }
+        .island video { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; }
+        .island video.on { opacity: 1; }
+
         /* MAIN FRAME CONTAINER */
         .frame {
             position: relative;
@@ -69,8 +85,7 @@
             /* Layered Backgrounds for the card itself */
             background: 
                 url('./assets/frame.png') center/100% 100% no-repeat,
-                linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.8)), /* Softens the image bg */
-                url('./assets/Page-bg.jpg') center/cover no-repeat;
+                linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)); /* the island shows through */
 
             padding: 60px 30px;
             text-align: center;
@@ -149,7 +164,9 @@
             letter-spacing: 3px;
             color: #3b2c11;
             font-weight: bold;
-            opacity: 0.8;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            padding: 3px 10px;
         }
 
         /* TRAVEL TIMES RIBBON */
@@ -234,6 +251,17 @@
         <p><span>Road crossings</span><span>Tolaphatak <b>5 min</b></span><span>Ghorir More <b>6–9 min</b></span><span>Khadina More <b>7–10 min</b></span><span>Pipulpati More <b>14–18 min</b></span><span>Sugandha More <b>16–24 min</b></span></p>
     </div>
 </section>
+
+<div class="island" aria-hidden="true"><video muted loop playsinline preload="none"></video></div>
+<script>
+    // The still picture is there at once; the video follows, unless the visitor saves data or wants no movement
+    (function () {
+        var v = document.querySelector('.island video'), c = navigator.connection;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return;
+        v.addEventListener('playing', function () { v.className = 'on'; });
+        addEventListener('load', function () { v.src = 'assets/island.mp4'; var p = v.play(); if (p) p.catch(function () {}); });
+    })();
+</script>
 
 <div class="frame">
     
